@@ -1,14 +1,1839 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <title>GraftGuard 健康记录</title>
-  </head>
-  <body class="m-0 p-0 overflow-x-hidden">
-    <div id="root"></div>
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#0a1628"/>
+<title>GraftGuard® — 器官移植术后健康管理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg-deep: #060d1a;
+  --bg-surface: #0d1b2e;
+  --bg-card: #111f33;
+  --bg-card-hover: #152540;
+  --bg-glass: rgba(13,27,46,0.85);
+  --border-dim: rgba(100,180,255,0.08);
+  --border-mid: rgba(100,180,255,0.15);
+  --border-bright: rgba(100,180,255,0.28);
+  --text-primary: #e8f0ff;
+  --text-secondary: #8a9fc0;
+  --text-muted: #4a607a;
+  --accent-blue: #2d9cf5;
+  --accent-blue-dim: rgba(45,156,245,0.15);
+  --accent-teal: #00d4aa;
+  --accent-teal-dim: rgba(0,212,170,0.12);
+  --accent-amber: #f5a623;
+  --accent-amber-dim: rgba(245,166,35,0.12);
+  --danger: #ff5757;
+  --danger-dim: rgba(255,87,87,0.12);
+  --success: #1dd1a1;
+  --warning: #feca57;
+  --gradient-main: linear-gradient(135deg, #0d1b2e 0%, #060d1a 100%);
+  --font-main: 'DM Sans', 'Noto Sans SC', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --nav-h: 72px;
+  --disclaimer-h: 48px;
+  --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+}
 
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow: hidden;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: 430px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-deep);
+}
+
+/* ── ONBOARDING ────────────────────────── */
+#onboarding {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg-deep);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+.ob-logo {
+  width: 72px;
+  height: 72px;
+  background: linear-gradient(135deg, #0d4a8a, #1a7ac5);
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 2rem;
+  border: 1px solid var(--border-mid);
+  box-shadow: 0 0 40px rgba(45,156,245,0.2);
+}
+.ob-logo svg { width: 40px; height: 40px; }
+.ob-title {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+}
+.ob-sub {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 3rem;
+  line-height: 1.8;
+}
+.ob-steps {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 2.5rem;
+}
+.ob-step {
+  background: var(--bg-card);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+}
+.ob-step-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 16px;
+}
+.ob-step-icon.blue { background: var(--accent-blue-dim); }
+.ob-step-icon.teal { background: var(--accent-teal-dim); }
+.ob-step-icon.amber { background: var(--accent-amber-dim); }
+.ob-step-label { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+.ob-step-desc { font-size: 12px; color: var(--text-secondary); }
+.ob-btn {
+  width: 100%;
+  padding: 16px;
+  background: var(--accent-blue);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-main);
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.ob-btn:active { transform: scale(0.98); opacity: 0.9; }
+.ob-disclaimer {
+  margin-top: 1.2rem;
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+/* ── ALERT BANNER ──────────────────────── */
+#alert-banner {
+  padding: 0 1rem;
+  padding-top: 0.75rem;
+  flex-shrink: 0;
+}
+.alert-card {
+  background: var(--danger-dim);
+  border: 1px solid rgba(255,87,87,0.3);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  animation: slideDown 0.3s ease;
+}
+@keyframes slideDown {
+  from { opacity:0; transform:translateY(-8px); }
+  to { opacity:1; transform:translateY(0); }
+}
+.alert-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--danger);
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 5px;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100%{opacity:1;transform:scale(1);}
+  50%{opacity:0.5;transform:scale(1.4);}
+}
+.alert-text { font-size: 12px; color: #ffb3b3; line-height: 1.6; flex: 1; }
+.alert-close {
+  width: 18px;
+  height: 18px;
+  background: none;
+  border: none;
+  color: var(--danger);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+/* ── SCROLL AREA ───────────────────────── */
+#main-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0.75rem 1rem;
+  padding-bottom: calc(var(--nav-h) + var(--disclaimer-h) + 1rem);
+  scrollbar-width: none;
+}
+#main-scroll::-webkit-scrollbar { display: none; }
+
+/* ── PAGES ─────────────────────────────── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── CARDS ─────────────────────────────── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.card-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 1rem;
+}
+.section-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+
+/* ── PAGE HEADER ───────────────────────── */
+.page-header {
+  padding: 0.5rem 0 0.75rem;
+  margin-bottom: 0.25rem;
+}
+.page-header h1 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  color: var(--text-primary);
+}
+.page-header p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* ── TODAY PAGE ────────────────────────── */
+.date-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-dim);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+}
+.symptom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.symptom-item {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+.symptom-name {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+.symptom-slider {
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  background: var(--border-mid);
+  border-radius: 2px;
+  outline: none;
+  margin-bottom: 6px;
+}
+.symptom-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  background: var(--accent-blue);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.symptom-value {
+  font-size: 18px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+.symptom-value.high { color: var(--danger); }
+.symptom-value.mid { color: var(--accent-amber); }
+.symptom-value.ok { color: var(--accent-teal); }
+
+.spo2-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 1rem;
+}
+.vital-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-md);
+  padding: 14px 12px;
+  text-align: center;
+}
+.vital-label { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+.vital-value {
+  font-size: 22px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+.vital-unit { font-size: 10px; color: var(--text-secondary); margin-top: 2px; }
+.vital-card.highlight { border-color: rgba(45,156,245,0.25); }
+.vital-card .vital-value.ok { color: var(--success); }
+.vital-card .vital-value.warn { color: var(--warning); }
+
+.save-btn {
+  width: 100%;
+  padding: 15px;
+  background: var(--accent-blue);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-main);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  margin-top: 0.5rem;
+}
+.save-btn:active { transform: scale(0.98); }
+.save-btn.saved { background: var(--success); }
+
+/* ── LAB PAGE ──────────────────────────── */
+.field-group { margin-bottom: 1rem; }
+.field-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.field-tag {
+  font-size: 10px;
+  background: var(--accent-blue-dim);
+  color: var(--accent-blue);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-weight: 500;
+}
+.field-tag.warn { background: var(--accent-amber-dim); color: var(--accent-amber); }
+.field-input {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+  outline: none;
+  transition: var(--transition);
+}
+.field-input:focus { border-color: var(--accent-blue); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.med-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.med-name { font-size: 14px; font-weight: 500; color: var(--text-primary); margin-bottom: 4px; }
+.med-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+.dose-row { display: flex; align-items: center; gap: 10px; }
+.dose-btn {
+  width: 32px;
+  height: 32px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-mid);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+.dose-btn:active { transform: scale(0.92); }
+.dose-display {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+  min-width: 60px;
+  text-align: center;
+}
+.dose-unit { font-size: 12px; color: var(--text-muted); }
+
+/* ── TREND PAGE ────────────────────────── */
+.chart-wrap {
+  position: relative;
+  height: 180px;
+  margin: 0 -4px;
+}
+.metric-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.metric-tabs::-webkit-scrollbar { display: none; }
+.metric-tab {
+  white-space: nowrap;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border-dim);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+.metric-tab.active {
+  background: var(--accent-blue);
+  border-color: transparent;
+  color: #fff;
+}
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 1rem;
+}
+.stat-mini {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  text-align: center;
+}
+.stat-mini-label { font-size: 10px; color: var(--text-muted); margin-bottom: 4px; }
+.stat-mini-value { font-size: 16px; font-weight: 500; font-family: var(--font-mono); color: var(--text-primary); }
+
+/* ── WEEKLY REPORT ─────────────────────── */
+.report-week-selector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.week-nav-btn {
+  width: 36px;
+  height: 36px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.week-label { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+.week-summary-bar {
+  height: 6px;
+  background: var(--bg-surface);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.week-summary-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+.report-day-row {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-dim);
+}
+.report-day-row:last-child { border-bottom: none; }
+.day-abbr {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-align: center;
+}
+.day-bars {
+  display: flex;
+  gap: 3px;
+  align-items: flex-end;
+  height: 28px;
+}
+.day-bar {
+  width: 8px;
+  border-radius: 2px;
+  background: var(--border-mid);
+  transition: height 0.5s ease;
+}
+.day-bar.filled { background: var(--accent-blue); }
+.day-bar.warn { background: var(--accent-amber); }
+.day-bar.danger { background: var(--danger); }
+.day-score {
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+}
+.report-export-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--accent-blue);
+  border-radius: var(--radius-md);
+  color: var(--accent-blue);
+  font-family: var(--font-main);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 0.5rem;
+  transition: var(--transition);
+}
+.report-export-btn:active { background: var(--accent-blue-dim); }
+
+/* ── SETTINGS ──────────────────────────── */
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-dim);
+}
+.settings-row:last-child { border-bottom: none; }
+.settings-key { font-size: 14px; color: var(--text-primary); }
+.settings-val { font-size: 13px; color: var(--text-secondary); font-family: var(--font-mono); }
+.toggle {
+  width: 44px;
+  height: 26px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-mid);
+  border-radius: 13px;
+  position: relative;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.toggle.on { background: var(--accent-teal); border-color: transparent; }
+.toggle::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  background: var(--text-secondary);
+  border-radius: 50%;
+  transition: var(--transition);
+}
+.toggle.on::after { left: calc(100% - 21px); background: #fff; }
+.range-preview {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+}
+.range-badge {
+  background: var(--accent-teal-dim);
+  border: 1px solid rgba(0,212,170,0.2);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 12px;
+  color: var(--accent-teal);
+  font-family: var(--font-mono);
+}
+
+/* ── BOTTOM NAV ────────────────────────── */
+#bottom-nav {
+  height: var(--nav-h);
+  background: var(--bg-glass);
+  border-top: 1px solid var(--border-dim);
+  display: flex;
+  flex-shrink: 0;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: var(--transition);
+  position: relative;
+}
+.nav-btn.active { color: var(--accent-blue); }
+.nav-btn svg { width: 22px; height: 22px; }
+.nav-label { font-size: 10px; font-weight: 500; font-family: var(--font-main); }
+.nav-btn.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 2px;
+  background: var(--accent-blue);
+  border-radius: 0 0 2px 2px;
+}
+
+/* ── DISCLAIMER ────────────────────────── */
+#disclaimer-bar {
+  height: var(--disclaimer-h);
+  background: rgba(255,87,87,0.06);
+  border-top: 1px solid rgba(255,87,87,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
+  flex-shrink: 0;
+}
+#disclaimer-bar p {
+  font-size: 10px;
+  color: rgba(255,87,87,0.7);
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* ── DEMO PAGE ─────────────────────────── */
+.demo-page { padding: 1rem; }
+.demo-header { text-align: center; padding: 1.5rem 0 1rem; }
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-blue-dim);
+  border: 1px solid rgba(45,156,245,0.25);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 11px;
+  color: var(--accent-blue);
+  margin-bottom: 1rem;
+}
+.demo-pulse {
+  width: 6px;
+  height: 6px;
+  background: var(--accent-blue);
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+}
+.demo-title {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  margin-bottom: 0.5rem;
+}
+.demo-sub { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+.analyze-btn {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, var(--accent-blue), #1a6fc4);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-lg);
+  font-family: var(--font-main);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 1.5rem;
+  transition: var(--transition);
+  box-shadow: 0 4px 20px rgba(45,156,245,0.3);
+}
+.analyze-btn:active { transform: scale(0.98); }
+
+.loading-ring {
+  width: 60px;
+  height: 60px;
+  border: 3px solid var(--border-mid);
+  border-top-color: var(--accent-blue);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+  margin: 2rem auto 1rem;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.radar-wrap { position: relative; height: 260px; margin: 1rem 0; }
+
+.alert-block {
+  background: var(--danger-dim);
+  border: 1px solid rgba(255,87,87,0.3);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.alert-block-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #ff8a8a;
+  margin-bottom: 0.75rem;
+  line-height: 1.5;
+}
+.alert-list { list-style: none; }
+.alert-list li {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  color: #ffb3b3;
+  margin-bottom: 8px;
+  line-height: 1.6;
+}
+.alert-list li::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--danger);
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 7px;
+}
+
+.subscribe-card {
+  background: linear-gradient(135deg, rgba(45,156,245,0.08), rgba(0,212,170,0.06));
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+.subscribe-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-teal-dim);
+  border: 1px solid rgba(0,212,170,0.2);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 11px;
+  color: var(--accent-teal);
+  margin-bottom: 1rem;
+}
+.subscribe-title { font-size: 16px; font-weight: 600; margin-bottom: 1rem; line-height: 1.6; }
+.benefit-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.benefit-check {
+  width: 18px;
+  height: 18px;
+  background: var(--accent-teal-dim);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.price-row { display: flex; align-items: baseline; gap: 6px; margin: 1.25rem 0; }
+.price-main { font-size: 32px; font-weight: 600; color: var(--text-primary); font-family: var(--font-mono); }
+.price-period { font-size: 13px; color: var(--text-muted); }
+.price-saving {
+  font-size: 12px;
+  background: var(--accent-amber-dim);
+  border: 1px solid rgba(245,166,35,0.2);
+  border-radius: 6px;
+  padding: 2px 8px;
+  color: var(--accent-amber);
+  margin-left: 8px;
+}
+.cta-btn {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--success), #12a882);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-main);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.cta-btn:active { transform: scale(0.98); }
+.cta-sub { font-size: 11px; text-align: center; color: var(--text-muted); margin-top: 0.75rem; }
+.tech-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 0.5rem;
+}
+.tech-item {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.tech-name { font-size: 12px; font-weight: 500; color: var(--text-primary); margin-bottom: 2px; }
+.tech-desc { font-size: 11px; color: var(--text-muted); }
+
+/* ── TOAST ─────────────────────────────── */
+#toast {
+  position: fixed;
+  bottom: calc(var(--nav-h) + var(--disclaimer-h) + 1rem);
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--accent-teal);
+  color: var(--bg-deep);
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  z-index: 50;
+  white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── DEMO MODAL OVERLAY ────────────────── */
+#modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6,13,26,0.85);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+#modal-overlay.show { display: flex; }
+.modal-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-xl);
+  padding: 2rem 1.5rem;
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+}
+.modal-icon { font-size: 40px; margin-bottom: 1rem; }
+.modal-title { font-size: 18px; font-weight: 600; margin-bottom: 0.75rem; }
+.modal-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 1.5rem; }
+.modal-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--accent-blue);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-main);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ONBOARDING -->
+  <div id="onboarding">
+    <div class="ob-logo">
+      <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 6C12.268 6 6 12.268 6 20C6 27.732 12.268 34 20 34C27.732 34 34 27.732 34 20" stroke="#64b4f0" stroke-width="2" stroke-linecap="round"/>
+        <path d="M20 12V20L25 23" stroke="#2d9cf5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M27 7L34 7L34 14" stroke="#00d4aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M34 7L26 15" stroke="#00d4aa" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1 class="ob-title">GraftGuard<sup style="font-size:14px;color:var(--accent-blue)">®</sup></h1>
+    <p class="ob-sub">器官移植术后健康趋势跟踪系统<br/>基于大型医学语言模型的智能预警平台</p>
+    <div class="ob-steps">
+      <div class="ob-step">
+        <div class="ob-step-icon blue">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2d9cf5" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        </div>
+        <div>
+          <div class="ob-step-label">每日症状打卡</div>
+          <div class="ob-step-desc">记录胸闷、呼吸、睡眠等8项关键症状</div>
+        </div>
+      </div>
+      <div class="ob-step">
+        <div class="ob-step-icon teal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00d4aa" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <div>
+          <div class="ob-step-label">化验数据录入</div>
+          <div class="ob-step-desc">录入FK506血药浓度、肌酐、用药剂量</div>
+        </div>
+      </div>
+      <div class="ob-step">
+        <div class="ob-step-icon amber">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f5a623" stroke-width="2" stroke-linecap="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+        <div>
+          <div class="ob-step-label">智能趋势分析</div>
+          <div class="ob-step-desc">AI引擎实时监测指标偏离，生成周报</div>
+        </div>
+      </div>
+    </div>
+    <button class="ob-btn" onclick="completeOnboarding()">开始使用</button>
+    <p class="ob-disclaimer">所有数据仅存储于您的设备本地<br/>不上传至任何服务器 · 符合HIPAA隐私标准</p>
+  </div>
+
+  <!-- ALERT BANNER -->
+  <div id="alert-banner"></div>
+
+  <!-- SCROLL AREA -->
+  <div id="main-scroll">
+
+    <!-- TODAY PAGE -->
+    <div id="page-today" class="page active">
+      <div class="page-header">
+        <h1>今日记录</h1>
+        <p>每日症状与生命体征打卡</p>
+      </div>
+      <div class="date-chip">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span id="today-date"></span>
+      </div>
+
+      <div class="card">
+        <div class="card-title">生命体征</div>
+        <div class="spo2-row">
+          <div class="vital-card highlight">
+            <div class="vital-label">血氧饱和度</div>
+            <div class="vital-value ok" id="spo2-val">97</div>
+            <div class="vital-unit">SpO₂ %</div>
+          </div>
+          <div class="vital-card">
+            <div class="vital-label">心率</div>
+            <div class="vital-value" id="hr-val">72</div>
+            <div class="vital-unit">bpm</div>
+          </div>
+          <div class="vital-card">
+            <div class="vital-label">体温</div>
+            <div class="vital-value warn" id="temp-val">37.2</div>
+            <div class="vital-unit">°C</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">症状评分 <span style="font-size:11px;color:var(--text-muted);font-weight:400;margin-left:6px;">0 = 无症状，10 = 严重</span></div>
+        <div class="symptom-grid" id="symptom-grid"></div>
+      </div>
+
+      <button class="save-btn" id="save-today-btn" onclick="saveToday()">保存今日记录</button>
+    </div>
+
+    <!-- LAB PAGE -->
+    <div id="page-lab" class="page">
+      <div class="page-header">
+        <h1>化验录入</h1>
+        <p>月度血药浓度与药量记录</p>
+      </div>
+      <div class="card">
+        <div class="card-title">血液检查结果</div>
+        <div class="field-group">
+          <div class="field-label">
+            FK506 血药浓度
+            <span class="field-tag">目标：5–15 ng/mL</span>
+          </div>
+          <input type="number" class="field-input" id="fk506-input" placeholder="0.0" step="0.1" min="0" max="50"/>
+          <div class="field-hint">他克莫司谷浓度（采血时间：服药前）</div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <div class="field-label">
+              肌酐
+              <span class="field-tag warn">参考 &lt;133</span>
+            </div>
+            <input type="number" class="field-input" id="creatinine-input" placeholder="0" step="1" min="0" max="2000"/>
+            <div class="field-hint">μmol/L</div>
+          </div>
+          <div class="field-group">
+            <div class="field-label">检测日期</div>
+            <input type="date" class="field-input" id="lab-date-input" style="font-family:var(--font-main);font-size:14px;"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">当日用药记录</div>
+        <div id="med-list"></div>
+      </div>
+
+      <button class="save-btn" id="save-lab-btn" onclick="saveLab()">保存化验记录</button>
+    </div>
+
+    <!-- TREND PAGE -->
+    <div id="page-trend" class="page">
+      <div class="page-header">
+        <h1>趋势分析</h1>
+        <p>近期指标变化趋势</p>
+      </div>
+      <div class="metric-tabs" id="metric-tabs">
+        <div class="metric-tab active" onclick="switchMetric(this,'fk506')">FK506</div>
+        <div class="metric-tab" onclick="switchMetric(this,'creatinine')">肌酐</div>
+        <div class="metric-tab" onclick="switchMetric(this,'sleep')">睡眠</div>
+        <div class="metric-tab" onclick="switchMetric(this,'spo2')">血氧</div>
+      </div>
+      <div class="card">
+        <div class="card-title" id="trend-chart-label">FK506 浓度趋势</div>
+        <div class="chart-wrap">
+          <canvas id="trend-chart"></canvas>
+        </div>
+        <div class="stats-row" id="trend-stats"></div>
+      </div>
+      <div class="card" id="trend-insight-card">
+        <div class="card-title">AI 趋势解读</div>
+        <p id="trend-insight-text" style="font-size:13px;color:var(--text-secondary);line-height:1.8;"></p>
+      </div>
+    </div>
+
+    <!-- WEEKLY REPORT PAGE -->
+    <div id="page-weekly" class="page">
+      <div class="page-header">
+        <h1>周报</h1>
+        <p>本周健康状态概览</p>
+      </div>
+      <div class="report-week-selector">
+        <button class="week-nav-btn" onclick="changeWeek(-1)">‹</button>
+        <span class="week-label" id="week-label"></span>
+        <button class="week-nav-btn" onclick="changeWeek(1)">›</button>
+      </div>
+      <div class="card">
+        <div class="card-title">整体健康指数</div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:12px;">
+          <span style="font-size:48px;font-weight:600;font-family:var(--font-mono);color:var(--accent-blue);" id="health-score">76</span>
+          <span style="font-size:16px;color:var(--text-muted);">/ 100</span>
+          <span id="health-badge" style="font-size:12px;background:var(--accent-blue-dim);color:var(--accent-blue);border-radius:6px;padding:3px 10px;margin-left:8px;">良好</span>
+        </div>
+        <div class="week-summary-bar"><div class="week-summary-fill" style="width:76%;background:var(--accent-blue);"></div></div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">较上周 +3分</div>
+      </div>
+      <div class="card">
+        <div class="card-title">每日详情</div>
+        <div id="weekly-days"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">本周用药依从性</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <div class="stat-mini"><div class="stat-mini-label">他克莫司</div><div class="stat-mini-value" style="color:var(--success)">100%</div></div>
+          <div class="stat-mini"><div class="stat-mini-label">吗替麦考酚</div><div class="stat-mini-value" style="color:var(--success)">86%</div></div>
+          <div class="stat-mini"><div class="stat-mini-label">甲泼尼龙</div><div class="stat-mini-value" style="color:var(--warning)">71%</div></div>
+        </div>
+      </div>
+      <button class="report-export-btn" onclick="exportReport()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        导出周报 PDF（模拟）
+      </button>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div id="page-settings" class="page">
+      <div class="page-header">
+        <h1>设置</h1>
+        <p>个人信息与提醒配置</p>
+      </div>
+      <div class="card">
+        <div class="card-title">患者档案</div>
+        <div class="settings-row">
+          <span class="settings-key">移植类型</span>
+          <span class="settings-val">肾脏移植</span>
+        </div>
+        <div class="settings-row">
+          <span class="settings-key">移植日期</span>
+          <span class="settings-val">2023-11-08</span>
+        </div>
+        <div class="settings-row">
+          <span class="settings-key">术后天数</span>
+          <span class="settings-val" id="post-op-days">—</span>
+        </div>
+        <div class="settings-row">
+          <span class="settings-key">主治医生</span>
+          <span class="settings-val">张教授 / 北京协和</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">FK506 目标范围</div>
+        <div class="settings-row">
+          <span class="settings-key">安全区间</span>
+          <div class="range-preview">
+            <div class="range-badge">5 – 15</div>
+            <span>ng/mL</span>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-key">高危预警阈值</span>
+          <div class="range-preview">
+            <div class="range-badge">&lt;3 或 &gt;20</div>
+            <span>ng/mL</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">通知与提醒</div>
+        <div class="settings-row">
+          <span class="settings-key">每日打卡提醒</span>
+          <div class="toggle on" id="toggle-daily" onclick="toggleSwitch(this)"></div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-key">服药提醒</span>
+          <div class="toggle on" id="toggle-med" onclick="toggleSwitch(this)"></div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-key">异常值警报推送</span>
+          <div class="toggle on" id="toggle-alert" onclick="toggleSwitch(this)"></div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-key">数据分析模式</span>
+          <div class="toggle" id="toggle-demo" onclick="toggleSwitch(this)"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">关于</div>
+        <div class="settings-row">
+          <span class="settings-key">版本</span>
+          <span class="settings-val">v1.0.0</span>
+        </div>
+        <div class="settings-row">
+          <span class="settings-key">数据存储</span>
+          <span class="settings-val">本地 IndexedDB</span>
+        </div>
+        <div class="settings-row">
+          <span class="settings-key" style="color:var(--danger);cursor:pointer;" onclick="showModal()">清除所有本地数据</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEMO/PITCH PAGE -->
+    <div id="page-demo" class="page demo-page">
+      <div class="demo-header">
+        <div class="demo-badge"><div class="demo-pulse"></div>商业路演演示版 v1.0</div>
+        <h1 class="demo-title">GraftGuard<sup style="font-size:14px;color:var(--accent-blue)">®</sup><br/>AI器官移植健康管理</h1>
+        <p class="demo-sub">多源异构数据融合 × 医学大语言模型<br/>智能预警与精准干预平台</p>
+      </div>
+
+      <div id="demo-pre">
+        <div class="card" style="border-color:var(--border-mid);">
+          <div style="text-align:center;padding:1rem 0;">
+            <div style="width:56px;height:56px;background:linear-gradient(135deg,#0d4a8a,#1a7ac5);border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#64b4f0" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <p style="font-size:14px;color:var(--text-secondary);line-height:1.8;margin-bottom:1.5rem;">一键导入并分析近期术后随访<br/>与穿戴设备数据，生成AI预警报告</p>
+            <button class="analyze-btn" onclick="startAnalysis()">【一键导入并分析近期术后随访与穿戴设备数据】</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="demo-loading" style="display:none;text-align:center;padding:1rem 0;">
+        <div class="loading-ring"></div>
+        <p style="font-size:15px;font-weight:500;margin-bottom:0.5rem;">AI 正在联合大模型解析多源异构生化数据...</p>
+        <p style="font-size:12px;color:var(--text-muted);">电子病历 × 穿戴设备 × 居家自测 × 基因组学标记</p>
+        <div style="background:var(--bg-card);border-radius:4px;height:4px;margin:1.5rem 0;overflow:hidden;">
+          <div id="progress-bar" style="height:100%;background:linear-gradient(90deg,var(--accent-blue),var(--accent-teal));width:0%;transition:width 0.3s ease;border-radius:4px;"></div>
+        </div>
+        <p id="progress-label" style="font-size:11px;color:var(--text-muted);">分析进度：0%</p>
+      </div>
+
+      <div id="demo-results" style="display:none;">
+        <div class="card" style="border-color:var(--border-mid);">
+          <div class="card-title">器官移植术后健康雷达图</div>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:0.5rem;">五维健康指数评估（AI多源数据融合分析）</p>
+          <div style="display:inline-flex;align-items:center;gap:6px;background:var(--danger-dim);border:1px solid rgba(255,87,87,0.25);border-radius:6px;padding:4px 10px;font-size:11px;color:var(--danger);margin-bottom:0.5rem;">
+            <div style="width:6px;height:6px;background:var(--danger);border-radius:50%;"></div>
+            检测到两项核心维度严重偏离基线
+          </div>
+          <div class="radar-wrap"><canvas id="radar-chart"></canvas></div>
+          <div id="radar-scores" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:1rem;"></div>
+        </div>
+
+        <div class="alert-block">
+          <p class="alert-block-title">【高危预警】检测到核心免疫抑制剂（FK506）血药浓度波动剧烈，且伴随术后极度睡眠剥夺，肝肾毒性负荷面临失控风险！</p>
+          <ul class="alert-list">
+            <li><strong>他克莫司血药稳定性指数 20/100</strong> — 浓度在24小时内波动超过60%，远超临床安全阈值</li>
+            <li><strong>术后睡眠质量指数 25/100</strong> — 连续7天深度睡眠不足1小时，免疫修复功能严重受损</li>
+            <li><strong>风险预测</strong> — 若不干预，14天内急性排异风险+42%，肝肾不可逆损伤风险+28%</li>
+          </ul>
+        </div>
+
+        <div class="subscribe-card">
+          <div class="subscribe-tag">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+            AI推荐靶向干预方案
+          </div>
+          <p class="subscribe-title">您的状态已触发移植术后二级红线。为避免急性排异与肝肾不可逆损伤，建议立刻订阅【术后护肝安神靶向定制包（器官移植专供版）】</p>
+          <div class="benefit-row">
+            <div class="benefit-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#00d4aa" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <span><strong style="color:var(--text-primary)">个性化护肝方案</strong> — 基于您的基因代谢型（CYP3A5*3/*3）定制联用方案</span>
+          </div>
+          <div class="benefit-row">
+            <div class="benefit-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#00d4aa" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <span><strong style="color:var(--text-primary)">AI睡眠优化</strong> — CBT-I认知行为疗法 + 褪黑素缓释，30天睡眠效率提升至85%+</span>
+          </div>
+          <div class="benefit-row">
+            <div class="benefit-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#00d4aa" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <span><strong style="color:var(--text-primary)">7×24小时远程监测</strong> — 三甲医院移植专科医护团队实时跟踪</span>
+          </div>
+          <div class="price-row">
+            <span class="price-main">¥1,980</span>
+            <span class="price-period">/月（首个疗程）</span>
+            <span class="price-saving">限时 -¥300</span>
+          </div>
+          <button class="cta-btn" onclick="handleSubscribe()">一键订阅专属调理包</button>
+          <p class="cta-sub">支持微信支付 · 支付宝 · 医保个人账户 · 7天无理由退款</p>
+          <div style="border-top:1px solid var(--border-dim);padding-top:1rem;margin-top:1rem;display:flex;align-items:center;gap:6px;justify-content:center;font-size:12px;color:var(--text-muted);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-blue)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            已为327位移植患者提供个性化调理
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">本次AI分析核心技术栈</div>
+          <div class="tech-grid">
+            <div class="tech-item"><div class="tech-name">多源数据融合引擎</div><div class="tech-desc">整合EMR、穿戴设备、居家自测</div></div>
+            <div class="tech-item"><div class="tech-name">移植专科知识图谱</div><div class="tech-desc">包含1.2万条临床规则</div></div>
+            <div class="tech-item"><div class="tech-name">药代动力学模型</div><div class="tech-desc">CYP基因型个性化预测</div></div>
+            <div class="tech-item"><div class="tech-name">时序异常检测</div><div class="tech-desc">实时识别指标波动模式</div></div>
+          </div>
+        </div>
+
+        <div style="text-align:center;padding:1rem 0 2rem;">
+          <p style="font-size:11px;color:var(--text-muted);">GraftGuard® 演示页面 · 数据为模拟演示，不代表真实患者信息</p>
+          <p style="font-size:11px;color:var(--text-muted);margin-top:4px;">© 2026 GraftGuard AI Medical Technology Co., Ltd.</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-scroll -->
+
+  <!-- BOTTOM NAV -->
+  <nav id="bottom-nav">
+    <button class="nav-btn active" id="nav-today" onclick="switchPage('today')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      <span class="nav-label">今日</span>
+    </button>
+    <button class="nav-btn" id="nav-lab" onclick="switchPage('lab')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10,9 9,9 8,9"/></svg>
+      <span class="nav-label">化验</span>
+    </button>
+    <button class="nav-btn" id="nav-trend" onclick="switchPage('trend')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      <span class="nav-label">趋势</span>
+    </button>
+    <button class="nav-btn" id="nav-weekly" onclick="switchPage('weekly')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span class="nav-label">周报</span>
+    </button>
+    <button class="nav-btn" id="nav-demo" onclick="switchPage('demo')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span class="nav-label">演示</span>
+    </button>
+    <button class="nav-btn" id="nav-settings" onclick="switchPage('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <span class="nav-label">设置</span>
+    </button>
+  </nav>
+
+  <!-- DISCLAIMER -->
+  <div id="disclaimer-bar">
+    <p>重要：本应用仅为个人健康日志工具，不构成医学诊断或用药建议。任何指标异常须以主治医生临床意见为准。</p>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+  <!-- MODAL OVERLAY -->
+  <div id="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-icon">⚠️</div>
+      <h2 class="modal-title">确认清除数据？</h2>
+      <p class="modal-desc">此操作将清除所有本地存储的症状记录、化验数据和设置。此操作不可撤销，请确保已备份重要信息。</p>
+      <button class="modal-btn" onclick="hideModal()">取消</button>
+      <button style="margin-top:10px;width:100%;padding:14px;background:var(--danger-dim);border:1px solid rgba(255,87,87,0.3);border-radius:var(--radius-md);color:var(--danger);font-family:var(--font-main);font-size:15px;cursor:pointer;" onclick="clearAllData()">确认清除</button>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+const STATE = {
+  onboardingDone: false,
+  currentPage: 'today',
+  symptoms: { chest_tightness:0, binding_feeling:0, dyspnea:0, pain:0, body_heaviness:0, leg_heaviness:0, sleep_quality:5, appetite:5 },
+  alertShown: true,
+  trendChart: null,
+  radarChart: null,
+  currentMetric: 'fk506',
+  weekOffset: 0,
+  meds: [
+    { id:'tacrolimus', name:'他克莫司（FK506）', sub:'Prograf / 普乐可复', dose: 2.0, step: 0.5, unit:'mg', min:0.5, max:15 },
+    { id:'myfortic', name:'吗替麦考酚酯', sub:'Myfortic / 麦考酚钠肠溶片', dose: 720, step: 180, unit:'mg', min:180, max:2880 },
+    { id:'prednisone', name:'甲泼尼龙', sub:'Medrol / 美卓乐', dose: 8, step: 4, unit:'mg', min:0, max:60 },
+  ]
+};
+
+const SYMPTOM_LABELS = {
+  chest_tightness: '胸闷感',
+  binding_feeling: '束缚感',
+  dyspnea: '呼吸困难',
+  pain: '疼痛',
+  body_heaviness: '身体沉重',
+  leg_heaviness: '下肢水肿',
+  sleep_quality: '睡眠质量',
+  appetite: '食欲'
+};
+
+const TREND_DATA = {
+  fk506: {
+    label: 'FK506 浓度趋势 (ng/mL)',
+    values: [7.2, 8.5, 9.1, 6.8, 11.2, 13.4, 10.5, 9.8, 12.1, 8.9, 7.5, 10.2],
+    targetMin: 5, targetMax: 15,
+    color: '#2d9cf5',
+    unit: 'ng/mL',
+    insight: '近12次检测结果显示 FK506 浓度整体维持在治疗窗口内（5–15 ng/mL），但波动幅度较大（CV≈22%）。第6次检测出现峰值（13.4 ng/mL），建议关注饮食（葡萄柚摄入）与服药时间一致性。当前趋势：稳定中有轻微下降，无需立即调整剂量。',
+    stats: [{ l:'最新值', v:'10.2 ng/mL' }, { l:'均值', v:'9.6 ng/mL' }, { l:'变异系数', v:'22%' }]
+  },
+  creatinine: {
+    label: '肌酐趋势 (μmol/L)',
+    values: [82, 85, 88, 84, 91, 89, 92, 88, 86, 90, 87, 85],
+    targetMin: 0, targetMax: 133,
+    color: '#00d4aa',
+    unit: 'μmol/L',
+    insight: '肌酐值近3个月呈缓慢上升趋势，从82升至92 μmol/L（+12%）。虽仍在正常范围内（<133 μmol/L），但连续上升模式值得关注。建议增加随访频率，下次门诊时进行尿蛋白/肌酐比值检测，评估早期慢性移植肾病风险。',
+    stats: [{ l:'最新值', v:'85 μmol/L' }, { l:'3月趋势', v:'↑ 3.7%' }, { l:'参考上限', v:'133 μmol/L' }]
+  },
+  sleep: {
+    label: '睡眠质量评分趋势',
+    values: [4, 3, 5, 3, 2, 4, 5, 4, 6, 5, 4, 5],
+    targetMin: 6, targetMax: 10,
+    color: '#f5a623',
+    unit: '/ 10',
+    insight: '睡眠质量持续低于理想水平（目标≥7/10）。连续12次记录均值仅4.2分，提示慢性睡眠剥夺。免疫系统修复功能与睡眠深度正相关，建议向主治医生讨论睡眠行为干预（CBT-I）方案，并排查夜尿多、疼痛等影响睡眠的器质性因素。',
+    stats: [{ l:'本周均值', v:'4.7 / 10' }, { l:'达标天数', v:'0 / 12' }, { l:'目标值', v:'≥ 7 / 10' }]
+  },
+  spo2: {
+    label: '血氧饱和度趋势 (%)',
+    values: [97, 98, 97, 96, 97, 98, 97, 97, 96, 97, 98, 97],
+    targetMin: 95, targetMax: 100,
+    color: '#ff5757',
+    unit: '%',
+    insight: '血氧饱和度维持稳定，所有记录均在正常范围（95-100%）内，均值97.2%。无低氧血症风险。有一次记录96%，单次低值不具临床意义，但如持续低于96%请及时就诊。继续保持当前监测频率。',
+    stats: [{ l:'最新值', v:'97%' }, { l:'均值', v:'97.2%' }, { l:'最低值', v:'96%' }]
+  }
+};
+
+const WEEK_DAYS = ['周一','周二','周三','周四','周五','周六','周日'];
+const DAY_DATA = [
+  { abbr:'周一', scores:[6,5,7,4,6], overall:72 },
+  { abbr:'周二', scores:[7,6,7,5,7], overall:80 },
+  { abbr:'周三', scores:[5,4,6,3,5], overall:61 },
+  { abbr:'周四', scores:[8,7,8,6,7], overall:85 },
+  { abbr:'周五', scores:[7,7,7,5,6], overall:78 },
+  { abbr:'周六', scores:[6,5,7,4,5], overall:69 },
+  { abbr:'周日', scores:[8,7,8,7,8], overall:88 },
+];
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  initDate();
+  initSymptomGrid();
+  initMeds();
+  initWeeklyReport();
+  initSettings();
+  renderAlert();
+  document.getElementById('onboarding').style.display = 'flex';
+  // check stored state
+  try {
+    if (localStorage.getItem('gg_onboarding') === 'done') {
+      document.getElementById('onboarding').style.display = 'none';
+    }
+  } catch(e) {}
+});
+
+function initDate() {
+  const now = new Date();
+  const opts = { year:'numeric', month:'long', day:'numeric', weekday:'long' };
+  document.getElementById('today-date').textContent = now.toLocaleDateString('zh-CN', opts);
+  // lab date default
+  const el = document.getElementById('lab-date-input');
+  if(el) el.value = now.toISOString().split('T')[0];
+  // post op days
+  const transplant = new Date('2023-11-08');
+  const days = Math.floor((now - transplant) / 86400000);
+  const el2 = document.getElementById('post-op-days');
+  if(el2) el2.textContent = days + ' 天';
+}
+
+function initSymptomGrid() {
+  const grid = document.getElementById('symptom-grid');
+  if(!grid) return;
+  grid.innerHTML = '';
+  Object.entries(SYMPTOM_LABELS).forEach(([key, label]) => {
+    const val = STATE.symptoms[key];
+    const div = document.createElement('div');
+    div.className = 'symptom-item';
+    div.innerHTML = `
+      <div class="symptom-name">${label}</div>
+      <input type="range" class="symptom-slider" min="0" max="10" value="${val}" 
+        oninput="updateSymptom('${key}', this.value, this.parentElement.querySelector('.symptom-value'))"/>
+      <div class="symptom-value ${getSymptomClass(val, key)}" id="sv-${key}">${val}</div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function getSymptomClass(v, key) {
+  v = parseInt(v);
+  if (key === 'sleep_quality' || key === 'appetite') {
+    return v >= 7 ? 'ok' : v >= 4 ? '' : 'high';
+  }
+  return v >= 7 ? 'high' : v >= 4 ? 'mid' : 'ok';
+}
+
+function updateSymptom(key, val, el) {
+  STATE.symptoms[key] = parseInt(val);
+  el.textContent = val;
+  el.className = 'symptom-value ' + getSymptomClass(val, key);
+}
+
+function initMeds() {
+  const list = document.getElementById('med-list');
+  if(!list) return;
+  list.innerHTML = STATE.meds.map(med => `
+    <div class="med-card">
+      <div class="med-name">${med.name}</div>
+      <div class="med-sub">${med.sub}</div>
+      <div class="dose-row">
+        <button class="dose-btn" onclick="adjustDose('${med.id}',-1)">−</button>
+        <span class="dose-display" id="dose-${med.id}">${med.dose}</span>
+        <button class="dose-btn" onclick="adjustDose('${med.id}',1)">+</button>
+        <span class="dose-unit">${med.unit} / 次</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function adjustDose(id, dir) {
+  const med = STATE.meds.find(m => m.id === id);
+  if(!med) return;
+  const newDose = Math.min(med.max, Math.max(med.min, med.dose + dir * med.step));
+  med.dose = Math.round(newDose * 100) / 100;
+  const el = document.getElementById('dose-' + id);
+  if(el) el.textContent = med.dose;
+}
+
+function initWeeklyReport() {
+  renderWeekLabel();
+  renderWeekDays();
+}
+
+function renderWeekLabel() {
+  const now = new Date();
+  const offset = STATE.weekOffset;
+  const start = new Date(now);
+  start.setDate(start.getDate() - start.getDay() + 1 + offset * 7);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 6);
+  const fmt = d => `${d.getMonth()+1}月${d.getDate()}日`;
+  document.getElementById('week-label').textContent = `${fmt(start)} – ${fmt(end)}`;
+}
+
+function renderWeekDays() {
+  const container = document.getElementById('weekly-days');
+  if(!container) return;
+  container.innerHTML = DAY_DATA.map(day => {
+    const cls = day.overall >= 80 ? 'ok' : day.overall >= 65 ? 'filled' : 'warn';
+    return `
+      <div class="report-day-row">
+        <div class="day-abbr">${day.abbr}</div>
+        <div class="day-bars">
+          ${day.scores.map(s => `<div class="day-bar ${cls}" style="height:${Math.max(4,s*2.8)}px;"></div>`).join('')}
+        </div>
+        <div class="day-score">${day.overall}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function changeWeek(dir) {
+  STATE.weekOffset += dir;
+  if(STATE.weekOffset > 0) STATE.weekOffset = 0;
+  renderWeekLabel();
+}
+
+function initSettings() {
+  initDate();
+}
+
+function renderAlert() {
+  const banner = document.getElementById('alert-banner');
+  if(!STATE.alertShown) { banner.innerHTML = ''; return; }
+  banner.innerHTML = `
+    <div class="alert-card">
+      <div class="alert-dot"></div>
+      <div class="alert-text"><strong style="color:#ff8a8a;">【预警】</strong> 他克莫司浓度 4.8 ng/mL 偏离基准区间 [5-15]，请复核并联系主治医生。</div>
+      <button class="alert-close" onclick="dismissAlert()">×</button>
+    </div>
+  `;
+}
+
+function dismissAlert() {
+  STATE.alertShown = false;
+  renderAlert();
+}
+
+// ── NAVIGATION ─────────────────────────────────────────────────────────────
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('nav-' + page).classList.add('active');
+  STATE.currentPage = page;
+  document.getElementById('main-scroll').scrollTop = 0;
+
+  if (page === 'trend') {
+    setTimeout(() => renderTrendChart(STATE.currentMetric), 100);
+  }
+}
+
+function switchMetric(el, metric) {
+  document.querySelectorAll('.metric-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  STATE.currentMetric = metric;
+  renderTrendChart(metric);
+}
+
+// ── CHARTS ─────────────────────────────────────────────────────────────────
+function renderTrendChart(metric) {
+  const data = TREND_DATA[metric];
+  const canvas = document.getElementById('trend-chart');
+  if(!canvas) return;
+
+  document.getElementById('trend-chart-label').textContent = data.label;
+  document.getElementById('trend-insight-text').textContent = data.insight;
+
+  const stats = document.getElementById('trend-stats');
+  stats.innerHTML = data.stats.map(s => `
+    <div class="stat-mini">
+      <div class="stat-mini-label">${s.l}</div>
+      <div class="stat-mini-value">${s.v}</div>
+    </div>
+  `).join('');
+
+  if(STATE.trendChart) { STATE.trendChart.destroy(); STATE.trendChart = null; }
+
+  const labels = Array.from({length: data.values.length}, (_,i) => `${i+1}月前${data.values.length - i}次`).reverse();
+  const recentLabels = Array.from({length: data.values.length}, (_,i) => `第${i+1}次`);
+
+  const ctx = canvas.getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 0, 180);
+  gradient.addColorStop(0, data.color + '30');
+  gradient.addColorStop(1, data.color + '00');
+
+  STATE.trendChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: recentLabels,
+      datasets: [{
+        data: data.values,
+        borderColor: data.color,
+        backgroundColor: gradient,
+        borderWidth: 2,
+        pointBackgroundColor: data.values.map(v => {
+          if(metric === 'fk506') return v < 5 || v > 15 ? '#ff5757' : data.color;
+          if(metric === 'creatinine') return v > 133 ? '#ff5757' : data.color;
+          return data.color;
+        }),
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        fill: true,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0d1b2e',
+          borderColor: '#2d9cf5',
+          borderWidth: 1,
+          titleColor: '#8a9fc0',
+          bodyColor: '#e8f0ff',
+          callbacks: { label: ctx => `${ctx.raw} ${data.unit}` }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(100,180,255,0.05)' },
+          ticks: { color: '#4a607a', font: { size: 10 } }
+        },
+        y: {
+          grid: { color: 'rgba(100,180,255,0.05)' },
+          ticks: { color: '#4a607a', font: { size: 11 } },
+          ...(data.targetMax < 999 ? {
+            min: Math.max(0, data.targetMin - (data.targetMax - data.targetMin) * 0.3),
+          } : {})
+        }
+      }
+    }
+  });
+}
+
+function renderRadarChart() {
+  const canvas = document.getElementById('radar-chart');
+  if(!canvas) return;
+  if(STATE.radarChart) { STATE.radarChart.destroy(); STATE.radarChart = null; }
+
+  const radarData = {
+    labels: ['他克莫司\n血药稳定', '术后\n睡眠质量', '肝肾\n代谢机能', '呼吸与\n血氧状态', '免疫排\n异防线'],
+    values: [20, 25, 80, 75, 70]
+  };
+
+  // render score cards
+  const scoresEl = document.getElementById('radar-scores');
+  if(scoresEl) {
+    scoresEl.innerHTML = radarData.labels.map((l, i) => {
+      const v = radarData.values[i];
+      const isRisk = i < 2;
+      return `
+        <div style="background:${isRisk ? 'var(--danger-dim)' : 'var(--accent-teal-dim)'};border:1px solid ${isRisk ? 'rgba(255,87,87,0.25)' : 'rgba(0,212,170,0.2)'};border-radius:8px;padding:10px 12px;">
+          <div style="font-size:11px;color:${isRisk ? '#ff8a8a' : '#00d4aa'};margin-bottom:4px;">${l.replace('\n', ' ')}</div>
+          <div style="font-size:20px;font-weight:600;font-family:var(--font-mono);color:${isRisk ? 'var(--danger)' : 'var(--accent-teal)'};">${v}</div>
+          <div style="width:100%;height:3px;background:rgba(255,255,255,0.1);border-radius:2px;margin-top:6px;">
+            <div style="width:${v}%;height:100%;background:${isRisk ? 'var(--danger)' : 'var(--accent-teal)'};border-radius:2px;"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  const ctx = canvas.getContext('2d');
+  STATE.radarChart = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: radarData.labels.map(l => l.replace('\n', ' ')),
+      datasets: [{
+        data: radarData.values,
+        backgroundColor: 'rgba(255,87,87,0.15)',
+        borderColor: '#ff5757',
+        pointBackgroundColor: radarData.values.map((v,i) => i < 2 ? '#ff5757' : '#2d9cf5'),
+        pointBorderColor: '#060d1a',
+        pointBorderWidth: 2,
+        borderWidth: 2,
+        pointRadius: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        r: {
+          min: 0, max: 100, beginAtZero: true,
+          backgroundColor: 'transparent',
+          angleLines: { color: 'rgba(100,180,255,0.1)' },
+          grid: { color: 'rgba(100,180,255,0.1)' },
+          pointLabels: { color: '#8a9fc0', font: { size: 11 } },
+          ticks: { display: false, backdropColor: 'transparent' }
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0d1b2e',
+          borderColor: '#2d9cf5',
+          borderWidth: 1,
+          titleColor: '#8a9fc0',
+          bodyColor: '#e8f0ff',
+          callbacks: { label: ctx => `${ctx.raw} / 100` }
+        }
+      }
+    }
+  });
+}
+
+// ── ACTIONS ────────────────────────────────────────────────────────────────
+function completeOnboarding() {
+  document.getElementById('onboarding').style.display = 'none';
+  try { localStorage.setItem('gg_onboarding', 'done'); } catch(e) {}
+  showToast('欢迎使用 GraftGuard®');
+}
+
+function saveToday() {
+  const btn = document.getElementById('save-today-btn');
+  btn.textContent = '✓ 已保存';
+  btn.classList.add('saved');
+  showToast('今日记录已保存');
+  setTimeout(() => {
+    btn.textContent = '保存今日记录';
+    btn.classList.remove('saved');
+  }, 2500);
+}
+
+function saveLab() {
+  const fk506 = parseFloat(document.getElementById('fk506-input').value);
+  const btn = document.getElementById('save-lab-btn');
+  if(fk506 && (fk506 < 5 || fk506 > 15)) {
+    STATE.alertShown = true;
+    renderAlert();
+    showToast('⚠ FK506 偏离目标范围，已触发预警');
+  } else {
+    btn.textContent = '✓ 化验记录已保存';
+    btn.classList.add('saved');
+    showToast('化验记录已保存');
+    setTimeout(() => {
+      btn.textContent = '保存化验记录';
+      btn.classList.remove('saved');
+    }, 2500);
+  }
+}
+
+function startAnalysis() {
+  document.getElementById('demo-pre').style.display = 'none';
+  document.getElementById('demo-loading').style.display = 'block';
+  const bar = document.getElementById('progress-bar');
+  const label = document.getElementById('progress-label');
+  const steps = [
+    [300, 25, '正在读取电子病历数据...'],
+    [600, 55, '正在融合穿戴设备数据...'],
+    [900, 75, '正在评估免疫抑制剂代谢风险...'],
+    [1200, 90, '正在生成个性化风险预测模型...'],
+    [1500, 100, '分析完成，正在渲染报告...'],
+  ];
+  steps.forEach(([delay, pct, text]) => {
+    setTimeout(() => {
+      bar.style.width = pct + '%';
+      label.textContent = `分析进度：${pct}% — ${text}`;
+    }, delay);
+  });
+  setTimeout(() => {
+    document.getElementById('demo-loading').style.display = 'none';
+    document.getElementById('demo-results').style.display = 'block';
+    setTimeout(renderRadarChart, 200);
+  }, 1800);
+}
+
+function handleSubscribe() {
+  document.getElementById('modal-overlay').style.display = 'flex';
+  document.querySelector('.modal-icon').textContent = '🎉';
+  document.querySelector('.modal-title').textContent = '订阅确认';
+  document.querySelector('.modal-desc').textContent = '感谢您选择【术后护肝安神靶向定制包】！我们的医疗团队将在24小时内与您取得联系，为您制定个性化调理方案。\n\n（注：演示模式，未实际发生任何交易）';
+  document.querySelector('.modal-btn').textContent = '确定';
+}
+
+function exportReport() { showToast('周报 PDF 生成中…（演示模式）'); }
+
+function toggleSwitch(el) { el.classList.toggle('on'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function showModal() {
+  document.querySelector('.modal-icon').textContent = '⚠️';
+  document.querySelector('.modal-title').textContent = '确认清除数据？';
+  document.querySelector('.modal-desc').textContent = '此操作将清除所有本地存储的症状记录、化验数据和设置。此操作不可撤销，请确保已备份重要信息。';
+  document.querySelector('.modal-btn').textContent = '取消';
+  document.querySelector('.modal-btn').onclick = hideModal;
+  document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+function hideModal() {
+  document.getElementById('modal-overlay').style.display = 'none';
+  // reset modal buttons to original state if needed
+  document.querySelector('.modal-btn').textContent = '取消';
+  document.querySelector('.modal-btn').onclick = hideModal;
+}
+
+function clearAllData() {
+  try { localStorage.clear(); } catch(e){}
+  hideModal();
+  showToast('已清除所有本地数据');
+  setTimeout(() => { window.location.reload(); }, 1500);
+}
+</script>
+</body>
 </html>
